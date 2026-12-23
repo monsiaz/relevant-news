@@ -1,131 +1,49 @@
+# relevant-news
 
-# News Relevance Filter Script
+A Python script from 2024 that asks three local models, run through Ollama, whether each article of a news feed about "Orange" concerns the telecom company's business, and writes their answers side by side in a CSV file.
 
-## Overview
+## Input and output
 
-This Python script is designed to evaluate the relevance of news articles in a JSON feed based on specific criteria for a business-oriented platform. Using a set of AI models, it analyzes each article to determine whether it aligns with the company's economic, legal, financial, or strategic activity. The script processes each article using multiple AI models and saves the responses into a CSV file for further review and analysis.
+- Input: a JSON list of articles. The script reads `name`, `description` and `url` from each. `examples/orange_sample.json` holds five.
+- Output: `resultats_articles.csv` at the repository root, with the columns `name`, `description`, `url`, `mistral_nemo_response`, `llama32_response`, `gemma2_response`. `examples/resultats_articles_sample.csv` shows the rows for the five sample articles.
 
-## Purpose
+## Stack and requirements
 
-The primary goal of this script is to streamline the process of filtering news articles, ensuring that only relevant articles appear in the company's platform. The relevance criteria focus on articles that provide insights into business activities, legal developments, or market trends directly affecting the company in question.
+- Python 3, `tqdm`
+- [Ollama](https://ollama.com) installed, with `mistral-nemo:latest`, `llama3.2:latest` and `gemma2:9b` pulled
 
-### Key Relevance Criteria
-The script is designed to identify articles that:
-- Concern the company’s business or operational activities in France or Europe.
-- Provide insights into market shifts, such as increases or decreases in activity.
-- Have legal, strategic, or regulatory implications that might impact the company.
+No API key. The models run on your machine.
 
-By utilizing these criteria, the script assists in automating news relevance checks, ensuring that only pertinent articles are retained for display or analysis.
-
-## How It Works
-
-The script reads a JSON file containing news articles, then:
-1. Uses a defined prompt template to query three AI models (`mistral-nemo:latest`, `llama3.2:latest`, and `gemma2:9b`) for each article's relevance.
-2. Records each model’s response in a CSV file.
-3. Outputs the article title, description, URL, and the models' responses ("Yes" or "No") indicating relevance.
-
-### AI Models and Responses
-The script queries three different models, which provide independent assessments of each article. Each model's response is recorded separately in the output CSV, allowing for comparison and evaluation of consistency.
-
-## Prerequisites
-
-### 1. Python 3.x
-Ensure that you have Python 3.x installed on your machine.
-
-### 2. Dependencies
-Install the required packages using:
-```bash
-pip install tqdm
-```
-
-### 3. `ollama` CLI
-This script uses `ollama` to interact with the AI models. Ensure that `ollama` is installed and properly configured.
-
-### 4. Input JSON File
-Prepare a JSON file containing the news articles, structured as follows:
-```json
-[
-  {
-    "name": "Article title",
-    "description": "Brief article description",
-    "url": "https://example.com/article-url"
-  },
-  ...
-]
-```
-
-### 5. Output CSV File
-Define a path for the output CSV file, where the results will be stored.
-
-## Usage
-
-### Running the Script
-To run the script, simply execute:
+## Run
 
 ```bash
-python news_relevance_filter.py
+pip install -r requirements.txt
+ollama pull mistral-nemo && ollama pull llama3.2 && ollama pull gemma2:9b
+python src/news_relevance_filter.py
 ```
 
-The script will:
-1. Load the JSON data from the specified input file.
-2. Process each article by querying each AI model with a standardized prompt.
-3. Write the results into a CSV file, which includes:
-   - `name`: Article title.
-   - `description`: Article description.
-   - `url`: URL of the article.
-   - `mistral_nemo_response`: Relevance assessment by the Mistral-Nemo model.
-   - `llama32_response`: Relevance assessment by the Llama model.
-   - `gemma2_response`: Relevance assessment by the Gemma model.
+The input and output paths and the prompt are constants at the top of `src/news_relevance_filter.py`.
 
-### Output Example
-An example row in the output CSV will look like:
-```
-name,description,url,mistral_nemo_response,llama32_response,gemma2_response
-"Orange fined for network issues","The Council of State confirmed a fine against Orange for failure to meet network obligations.","https://example.com/article","Yes","Yes","No"
-```
+## Result
 
-### Debugging
-To assist with debugging, the script outputs each model’s prompt and response in the console. This allows you to review and assess each AI model's interpretation of the prompt.
+The prompt is in French. It defines a relevant article as one about the company's finances, strategy, partnerships, investments or regulatory sanctions, gives four examples of each kind, and asks for "Oui" or "Non" only. Articles about the town of Orange, the colour or a commercial offer should get "Non".
 
-## Customization
+Answers for the five sample articles (`examples/resultats_articles_sample.csv`, text columns left out):
 
-You can customize the script by modifying the `prompt_template` to adjust the relevance criteria based on specific needs or add additional models if required. 
+| Article | mistral-nemo | llama3.2 | gemma2:9b |
+|---|---|---|---|
+| PHOTOS - À Orange, les viticulteurs brisent des bouteilles de vin [...] | Non | Non. | Non |
+| Fibre optique : le Conseil d'État confirme une amende record de 26 millions d'euros pour Orange | Oui | Non. | Oui |
+| Orange, la couleur incontournable de l’automne | Non | Non. | Non |
+| Orange : OMEA et Mastercard digitalisent les paiements en Afrique | Oui | Non. | Oui |
+| Masterclass abonnés Midi Libre : comment éviter les arnaques en ligne | Non | Oui. | Non |
 
-## Model Comparison and Relevance Analysis
+On the full run of 200 articles (result file in the git history, commit `838f3db`), `gemma2:9b` answered "Oui" 148 times, `mistral-nemo` 27 times and `llama3.2` 5 times. The three models gave the same answer for 51 articles.
 
-### Objective
-The purpose of this analysis is to determine which AI model (`mistral-nemo`, `llama32`, or `gemma2`) provides the most consistent and accurate relevance assessment for articles related to a company’s economic, legal, financial, and strategic activity. Each model’s performance was evaluated based on its ability to identify relevant news articles while excluding unrelated content.
+## Limits
 
-### Analysis Results
-
-After testing the models, **`gemma2:9b` emerged as the most reliable and consistent model** for this use case, based on the following observations:
-
-1. **Relevance to Economic and Strategic Activity**  
-   `gemma2:9b` consistently marked articles relevant to business activities, such as those about regulatory fines or major strategic partnerships (e.g., *"Supercomputing for French Military AI"* and *"Orange fined for network obligations"*). These articles align well with the platform's economic and strategic relevance criteria.  
-   In comparison, `llama32` often returned "No" even for articles directly related to economic and strategic developments, making it less aligned with the platform's objectives.
-
-2. **Accurate Identification of Non-Relevant Articles**  
-   In cases where "Orange" was mentioned as a location rather than the company (e.g., *"PHOTOS - In Orange, winemakers protest supermarket prices"*), `gemma2:9b` reliably responded with "No," demonstrating its ability to distinguish between contextually irrelevant mentions and relevant brand references.  
-   Both `mistral-nemo` and `llama32` showed some inconsistency, occasionally misclassifying irrelevant articles as relevant.
-
-3. **Broad Coverage of Pertinent Topics**  
-   `gemma2:9b` accurately captured relevance for articles about partnerships, investments, and legal issues, showing strong alignment with the platform's financial and strategic news requirements.  
-   This model was also adept at recognizing the significance of regulatory and legal news, consistently returning "Yes" for articles with regulatory implications, while `llama32` displayed a conservative bias, with many "No" responses that excluded relevant articles.
-
-### Summary of Model Performance
-
-- **`gemma2:9b`**: Demonstrated the strongest alignment with the defined criteria for economic, legal, and strategic relevance, making it the most suitable model for this purpose.
-- **`mistral-nemo`**: Provided correct classifications for some articles but displayed less consistency, occasionally missing key strategic articles.
-- **`llama32`**: Showed a tendency toward overly conservative responses, frequently marking articles as irrelevant, even when they aligned with business-oriented criteria.
-
-### Conclusion
-
-Based on these observations, **`gemma2:9b` is recommended as the primary model** for evaluating article relevance. Its performance is well-suited to the platform's focus on business, financial, and regulatory news, ensuring that pertinent articles are consistently identified while irrelevant mentions are effectively filtered out.
-
-
-
-## License
-This project is open for educational and non-commercial use. For commercial applications, please consult your organization’s compliance guidelines.
-
-## Contact
-For questions or feedback, please reach out to our development team.
+- The repository holds no hand-labelled reference, so these counts show how far the models disagree and say nothing about which one is right.
+- Three of the five sample articles are close to the examples written in the prompt, which makes them easy cases.
+- The company name and the criteria are hard-coded in the prompt.
+- The script stores each model's raw answer ("Non", "Non.", sometimes a sentence). Normalise it before counting.
+- Three `ollama run` processes per article, one after the other.
