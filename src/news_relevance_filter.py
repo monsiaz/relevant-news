@@ -5,8 +5,9 @@ import os
 from tqdm import tqdm
 
 # File paths
-input_json_path = "/path/to/Clean_news/orange.json"
-output_csv_path = "/path/to/Clean_news/resultats_articles.csv"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+input_json_path = os.path.join(REPO_ROOT, "examples", "orange_sample.json")
+output_csv_path = os.path.join(REPO_ROOT, "resultats_articles.csv")
 
 # Improved prompt with examples
 prompt_template = (
