@@ -47,3 +47,7 @@ On the full run of 200 articles (result file in the git history, commit `838f3db
 - The company name and the criteria are hard-coded in the prompt.
 - The script stores each model's raw answer ("Non", "Non.", sometimes a sentence). Normalise it before counting.
 - Three `ollama run` processes per article, one after the other.
+
+## Licence
+
+MIT, see `LICENSE`.
